@@ -1,0 +1,301 @@
+{
+  "info": {
+    "_postman_id": "384eed1b-b8ec-4d8c-8258-d8af9abf516f",
+    "name": "Practice",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "59273692",
+    "_collection_link": "https://go.postman.co/collection/59273692-384eed1b-b8ec-4d8c-8258-d8af9abf516f?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Register as Admin",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              "pm.collectionVariables.set(\"name\",\"Aritra\");\r",
+              "pm.globals.set(\"title\",\"Mandal\");\r",
+              "pm.environment.set(\"Regendpoint\",\"/admin\");\r",
+              "\r",
+              "let num = Math.floor(Math.random() *10000)\r",
+              "let randomEmail = \"Aritra\"+num+\"@gmail.com\"\r",
+              "pm.collectionVariables.set(\"randomEmail\",randomEmail)\r",
+              "console.log(randomEmail)\r",
+              "pm.collectionVariables.set(\"password\",1234);"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "let jsonBody = pm.response.json();",
+              "let userId = jsonBody.data.userId",
+              "let role = jsonBody.data.role",
+              "pm.collectionVariables.set(\"userId\",userId)",
+              "pm.collectionVariables.set(\"Role\",role)",
+              "",
+              "pm.test(\"Status code is 201\", function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "pm.test(\"Response time is less than 4000ms\", function () {",
+              "    pm.expect(pm.response.responseTime).to.be.below(4000);",
+              "});",
+              "pm.test(\"Successful POST request\", function () {",
+              "    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+              "    });",
+              "pm.test(\"Role is ADMIN\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.data.role).to.eql(\"ADMIN\");",
+              "});",
+              "pm.test(\"Content-Type is present\", function () {",
+              "    pm.response.to.have.header(\"Content-Type\");",
+              "});",
+              "pm.test(\"Status code name has string\", function () {",
+              "    pm.response.to.have.status(\"Created\");",
+              "});",
+              ""
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"city\": \"Kolkata\",\r\n  \"country\": \"India\",\r\n  \"dob\": \"2003-07-24\",\r\n  \"email\": \"{{randomEmail}}\",\r\n  \"firstName\": \"{{name}}\",\r\n  \"gender\": \"FEMAlE\",\r\n  \"lastName\": \"{{title}}\",\r\n  \"password\": \"{{password}}\",\r\n  \"phone\": \"9746912475\",\r\n  \"role\": \"ADMIN\",\r\n  \"state\": \"West Bengal\",\r\n  \"status\": \"ACTIVE\",\r\n  \"zoneId\": \"ALPHA\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{BASEURL}}{{Regendpoint}}",
+          "host": [
+            "{{BASEURL}}{{Regendpoint}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Admin login",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.environment.set(\"Logendpoint\",\"/users/login\")"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              ""
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"email\": \"{{randomEmail}}\",\r\n  \"password\": \"{{password}}\",\r\n  \"role\": \"ADMIN\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{BASEURL}}{{Logendpoint}}",
+          "host": [
+            "{{BASEURL}}{{Logendpoint}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get Admin Details by Id",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.environment.set(\"Detendpoint\",\"/admin/{{userId}}\")"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              ""
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{json_web_token_0c8j}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{BASEURL}}{{Detendpoint}}",
+          "host": [
+            "{{BASEURL}}{{Detendpoint}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Update admin details by Id",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.environment.set(\"Upendpoint\",\"/admin/{{userId}}\")"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              ""
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{json_web_token_0c8j}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "PUT",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"city\": \"DH\",\r\n  \"country\": \"India\",\r\n  \"dob\": \"2003-07-24\",\r\n  \"email\": \"{{randomEmail}}\",\r\n  \"firstName\": \"{{name}}\",\r\n  \"gender\": \"FEMAlE\",\r\n  \"lastName\": \"{{title}}\",\r\n  \"password\": \"{{password}}\",\r\n  \"phone\": \"9458712536\",\r\n  \"role\": \"ADMIN\",\r\n  \"state\": \"West Bengal\",\r\n  \"status\": \"ACTIVE\",\r\n  \"zoneId\": \"BETA\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{BASEURL}}{{Upendpoint}}",
+          "host": [
+            "{{BASEURL}}{{Upendpoint}}"
+          ]
+        }
+      },
+      "response": []
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "BASEURL",
+      "value": ""
+    },
+    {
+      "key": "name",
+      "value": ""
+    },
+    {
+      "key": "randomEmail",
+      "value": ""
+    },
+    {
+      "key": "password",
+      "value": ""
+    },
+    {
+      "key": "userId",
+      "value": ""
+    },
+    {
+      "key": "Role",
+      "value": ""
+    },
+    {
+      "key": "Token",
+      "value": ""
+    },
+    {
+      "key": "json_web_token_0maj",
+      "secret": true,
+      "source": {
+        "provider": "postman",
+        "postman": {
+          "type": "cloud",
+          "secretId": "0bc4d0df-c414-476f-9900-96b829ede487",
+          "vaultId": "474bc246-ee15-4407-bdc5-60d1dfaa55f9"
+        }
+      }
+    },
+    {
+      "key": "json_web_token_0c8j",
+      "secret": true
+    }
+  ]
+}
